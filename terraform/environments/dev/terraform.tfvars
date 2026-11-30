@@ -1,0 +1,2 @@
+location    = "centralindia"
+environment = "dev"

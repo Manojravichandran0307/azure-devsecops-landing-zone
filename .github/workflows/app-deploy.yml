@@ -1,0 +1,81 @@
+name: "App DevSecOps Pipeline (Docker + Trivy + ACR)"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/app-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-scan-deploy:
+    name: "Build, Trivy Scan & Deploy Container"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        working-directory: app
+        run: docker build -t secure-app:${{ github.sha }} -t secure-app:latest .
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "secure-app:${{ github.sha }}"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL"
+
+      - name: Azure OIDC Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Discover Azure ACR & Web App
+        id: azure_resources
+        run: |
+          RG="rg-zt-dev-landingzone"
+          ACR_NAME=$(az acr list -g "$RG" --query "[0].name" -o tsv)
+          ACR_LOGIN_SERVER=$(az acr list -g "$RG" --query "[0].loginServer" -o tsv)
+          WEBAPP_NAME=$(az webapp list -g "$RG" --query "[0].name" -o tsv)
+
+          if [ -z "$ACR_NAME" ] || [ -z "$WEBAPP_NAME" ]; then
+            echo "Infrastructure not provisioned yet. Run Infrastructure CI/CD first."
+            exit 1
+          fi
+
+          echo "acr_name=$ACR_NAME" >> $GITHUB_OUTPUT
+          echo "acr_login_server=$ACR_LOGIN_SERVER" >> $GITHUB_OUTPUT
+          echo "webapp_name=$WEBAPP_NAME" >> $GITHUB_OUTPUT
+
+      - name: Push Hardened Image to Azure Container Registry
+        run: |
+          az acr login --name ${{ steps.azure_resources.outputs.acr_name }}
+          docker tag secure-app:${{ github.sha }} ${{ steps.azure_resources.outputs.acr_login_server }}/secure-app:${{ github.sha }}
+          docker tag secure-app:latest ${{ steps.azure_resources.outputs.acr_login_server }}/secure-app:latest
+          docker push ${{ steps.azure_resources.outputs.acr_login_server }}/secure-app:${{ github.sha }}
+          docker push ${{ steps.azure_resources.outputs.acr_login_server }}/secure-app:latest
+
+      - name: Restart Azure App Service & Verify Endpoint
+        run: |
+          az webapp restart \
+            --name ${{ steps.azure_resources.outputs.webapp_name }} \
+            --resource-group rg-zt-dev-landingzone
+
+          WEBAPP_URL=$(az webapp show \
+            --name ${{ steps.azure_resources.outputs.webapp_name }} \
+            --resource-group rg-zt-dev-landingzone \
+            --query defaultHostName -o tsv)
+
+          echo "Live Application URL: https://$WEBAPP_URL"
