@@ -69,6 +69,7 @@ module "compute" {
   unique_suffix                 = random_string.suffix.result
   app_subnet_id                 = module.network.app_subnet_id
   managed_identity_id           = module.security.managed_identity_id
+  managed_identity_client_id    = module.security.managed_identity_client_id
   managed_identity_principal_id = module.security.managed_identity_principal_id
   key_vault_id                  = module.security.key_vault_id
   welcome_secret_uri            = module.security.welcome_secret_uri

@@ -48,3 +48,8 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "managed_identity_client_id" {
+  description = "Client ID (UUID) of the User-Assigned Managed Identity"
+  type        = string
+}
