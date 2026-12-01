@@ -86,6 +86,12 @@ Server: uvicorn
 }
 ```
 
+### Live Deployment & Pipeline Proof
+
+![GitHub Actions DevSecOps Pipelines](docs/actions.passed.png)
+
+![Zero-Trust Live Endpoint Response](docs/end-point.png)
+
 ### API Endpoints
 * `GET /` — Returns service health, container hostname, UTC timestamp, and the runtime secret resolved from Azure Key Vault.
 * `GET /health` — Lightweight readiness/liveness probe (`{"status": "healthy"}`) monitored by Azure App Service health checks.
