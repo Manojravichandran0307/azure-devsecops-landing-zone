@@ -3,7 +3,7 @@
 [![Infrastructure CI/CD (Terraform + Checkov)](https://github.com/Manojravichandran0307/azure-devsecops-landing-zone/actions/workflows/terraform.yml/badge.svg)](https://github.com/Manojravichandran0307/azure-devsecops-landing-zone/actions/workflows/terraform.yml)
 [![App DevSecOps Pipeline (Docker + Trivy + ACR)](https://github.com/Manojravichandran0307/azure-devsecops-landing-zone/actions/workflows/app-deploy.yml/badge.svg)](https://github.com/Manojravichandran0307/azure-devsecops-landing-zone/actions/workflows/app-deploy.yml)
 
-An enterprise-grade, modular **Terraform** infrastructure and automated **DevSecOps** delivery pipeline on **Microsoft Azure** (`centralindia`). Built around **Zero-Trust identity principles**—eliminating long-lived service principal secrets, container registry admin passwords, and hardcoded application secrets.
+An enterprise-grade, modular **Terraform** infrastructure and automated **DevSecOps** delivery pipeline on **Microsoft Azure** (`centralindia`). Built around **Zero-Trust identity principles** - eliminating long-lived service principal secrets, container registry admin passwords, and hardcoded application secrets.
 
 ---
 
